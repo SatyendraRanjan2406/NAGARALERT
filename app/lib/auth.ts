@@ -17,7 +17,9 @@ export interface AuthResponse {
   success: boolean;
   message: string;
   user?: AuthUser;
-  token?: string;
+  access_token?: string;
+  refresh_token?: string;
+  token?: string; // Deprecated - kept for backward compatibility
 }
 
 export interface OTPResponse {
@@ -68,8 +70,13 @@ export async function verifyOTP(phoneNumber: string, otp: string): Promise<AuthR
 
     const data = await response.json();
     
-    // Store auth token and user in localStorage
-    if (data.token && data.user) {
+    // Store access token, refresh token, and user in localStorage
+    if (data.access_token && data.user) {
+      localStorage.setItem("auth_token", data.access_token);
+      localStorage.setItem("refresh_token", data.refresh_token || "");
+      localStorage.setItem("auth_user", JSON.stringify(data.user));
+    } else if (data.token && data.user) {
+      // Fallback for backward compatibility
       localStorage.setItem("auth_token", data.token);
       localStorage.setItem("auth_user", JSON.stringify(data.user));
     }
@@ -102,6 +109,13 @@ export function getAuthToken(): string | null {
 }
 
 /**
+ * Get refresh token from localStorage.
+ */
+export function getRefreshToken(): string | null {
+  return localStorage.getItem("refresh_token");
+}
+
+/**
  * Check if user is authenticated.
  */
 export function isAuthenticated(): boolean {
@@ -113,5 +127,6 @@ export function isAuthenticated(): boolean {
  */
 export function logout(): void {
   localStorage.removeItem("auth_token");
+  localStorage.removeItem("refresh_token");
   localStorage.removeItem("auth_user");
 }

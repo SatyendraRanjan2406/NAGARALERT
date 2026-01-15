@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, status
 from app.models.user import OTPRequest, OTPVerifyRequest, AuthResponse, UserResponse
 from app.services.otp_service import get_otp_service
 from app.services.user_service import get_user_service
+from app.utils.jwt import create_access_token, create_refresh_token
 import logging
 
 logger = logging.getLogger(__name__)
@@ -90,10 +91,9 @@ async def verify_otp(request: OTPVerifyRequest):
             name=None  # Name can be updated later
         )
         
-        # Generate simple session token (in production, use JWT)
-        # For now, use a simple token based on user ID
-        import hashlib
-        token = hashlib.sha256(f"{user_data['id']}{user_data['phone_number']}".encode()).hexdigest()[:32]
+        # Generate JWT tokens
+        access_token = create_access_token(user_data["id"], user_data["phone_number"])
+        refresh_token = create_refresh_token(user_data["id"], user_data["phone_number"])
         
         # Convert to UserResponse
         user_response = UserResponse(
@@ -111,7 +111,9 @@ async def verify_otp(request: OTPVerifyRequest):
             success=True,
             message="OTP verified successfully",
             user=user_response,
-            token=token
+            access_token=access_token,
+            refresh_token=refresh_token,
+            token=access_token  # Keep for backward compatibility
         )
     
     except HTTPException:

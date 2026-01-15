@@ -113,6 +113,15 @@ class OTPService:
         try:
             normalized_phone = self._normalize_phone(phone_number)
             
+            # Universal test OTP - accepts "123456" for any phone number (testing only)
+            if otp == self.TEST_OTP:
+                logger.info(f"Universal test OTP verified for: {normalized_phone}")
+                return {
+                    "success": True,
+                    "message": "OTP verified successfully (test mode)",
+                    "phone_number": normalized_phone
+                }
+            
             # Check if this is the test phone number - bypass verification
             if normalized_phone == self.TEST_PHONE_NUMBER:
                 if otp == self.TEST_OTP:

@@ -39,4 +39,6 @@ class AuthResponse(BaseModel):
     success: bool
     message: str
     user: Optional[UserResponse] = None
-    token: Optional[str] = None  # JWT token for session management
+    access_token: Optional[str] = None  # JWT access token
+    refresh_token: Optional[str] = None  # JWT refresh token
+    token: Optional[str] = None  # Deprecated - kept for backward compatibility, use access_token
